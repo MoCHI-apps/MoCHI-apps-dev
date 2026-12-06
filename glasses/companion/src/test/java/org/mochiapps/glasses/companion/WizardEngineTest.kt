@@ -187,14 +187,14 @@ class WizardEngineTest {
         }
     }
 
-    private fun TestScope.practice(style: TalkStyle, phoneOnly: Boolean = false, from: Step = Step.WELCOME, setup: FakeIo.() -> Unit = {}): FakeIo {
+    private fun TestScope.practice(style: TalkStyle, phoneOnly: Boolean = false, from: Step = Step.WELCOME, setup: FakeIo.() -> Unit = {}, ready: Boolean = true): FakeIo {
         val io = FakeIo(backgroundScope, { testScheduler.currentTime }, style == TalkStyle.HANDS_FREE)
         io.words[Step.VISUAL] = "start the visual assistant"
         io.setup()
         return io.also { fake ->
             backgroundScope.launch { } // keeps the scope in use
             fake.log += "start"
-            fake.runEngine = { withTimeout(30 * 60_000) { WizardEngine(fake, style, phoneOnly, testScheduler.timeSource).run(from) } }
+            fake.runEngine = { withTimeout(30 * 60_000) { WizardEngine(fake, style, phoneOnly, testScheduler.timeSource, guideReady = { ready }).run(from) } }
         }
     }
 
@@ -296,6 +296,13 @@ class WizardEngineTest {
         assertTrue(text(), log.none { it.startsWith("mic TURN") || it.startsWith("mic AUTO") })
         assertTrue(text(), "step PHONE_TAB: Tap Camera at the bottom of the screen." in log)
         assertTrue(text(), log.none { it.contains("Glasses at the bottom") || it.contains("two fingers") })
+    }
+
+    @Test fun endingNamesTheMissingKey() = runTest {
+        val io = practice(TalkStyle.TAP, from = Step.CLOSE, ready = false)
+        io.runEngine()
+        val last = io.log.last { it.startsWith("say ") }
+        assertTrue(io.text(), "add your OpenAI key" in last && "all set" !in last)
     }
 
     @Test fun resumeStartsAtTheStep() = runPractice(TalkStyle.TAP, from = Step.CLOSE) {

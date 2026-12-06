@@ -77,7 +77,9 @@ internal interface WizardIo {
 
 internal class WizardEngine(private val io: WizardIo, private val style: TalkStyle, private val phoneOnly: Boolean = false,
                             /** The clock that spaces sounds apart; tests pass their virtual one. */
-                            private val clock: TimeSource.WithComparableMarks = TimeSource.Monotonic) {
+                            private val clock: TimeSource.WithComparableMarks = TimeSource.Monotonic,
+                            /** False while the Guide still needs an OpenAI key (or sample answers) to reply. */
+                            private val guideReady: () -> Boolean = { true }) {
     private val handsFree = style == TalkStyle.HANDS_FREE
     private var sayId = 0
     /** Opening words of the next step: praise for the last one. */
@@ -797,14 +799,19 @@ internal class WizardEngine(private val io: WizardIo, private val style: TalkSty
     }
 
     private suspend fun finish() {
-        io.step(Step.DONE, "You're all set.")
-        io.card(WizardCard("Practice", "You're all set.", checked = true))
+        val done = if (guideReady()) "You're all set." else "Practice done. Next, add your OpenAI key on the phone."
+        io.step(Step.DONE, done)
+        io.card(WizardCard("Practice", done, checked = true))
         val switch = when {
             phoneOnly -> ""
             handsFree -> "You chose hands-free conversation. To use taps instead, go to Settings, then Voice and conversation. "
             else -> "You chose tap to talk. To talk hands-free instead, go to Settings, then Voice and conversation. "
         }
-        say(takeLead() + (if (phoneOnly) "You're all set. Use Talk to Guide whenever you need it. " else "You're all set. Hold two fingers on your glasses whenever you want the Guide. ") +
-            switch + "To hear the sounds again, or to repeat this practice, go to Settings.")
+        val start = when {
+            !guideReady() -> "That's the practice. One step is left before the Guide can answer: on your phone, add your OpenAI key. The home screen shows how. "
+            phoneOnly -> "You're all set. Use Talk to Guide whenever you need it. "
+            else -> "You're all set. Hold two fingers on your glasses whenever you want the Guide. "
+        }
+        say(takeLead() + start + switch + "To hear the sounds again, or to repeat this practice, go to Settings.")
     }
 }

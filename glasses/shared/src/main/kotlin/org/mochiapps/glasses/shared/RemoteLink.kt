@@ -19,8 +19,12 @@ class RemoteLink(private val adapter: BluetoothAdapter?,
     private val closed: () -> Unit,
     private val videoPacket: ((String, Long, Int, ByteArray) -> Unit)? = null,
     private val picture: ((String, ByteArray) -> Unit)? = null) {
-    companion object { const val MAX_IMAGE = 1024 * 1024 }
-    private val uuid = UUID.fromString("3924bc82-d522-40da-89dc-0aee99e6a131")
+    companion object {
+        const val MAX_IMAGE = 1024 * 1024
+        /** The RFCOMM service the glasses offer to their phone. */
+        val SERVICE: UUID = UUID.fromString("3924bc82-d522-40da-89dc-0aee99e6a131")
+    }
+    private val uuid = SERVICE
     private val main = Handler(Looper.getMainLooper())
     private val writer = Executors.newSingleThreadExecutor()
     @Volatile private var generation = 0

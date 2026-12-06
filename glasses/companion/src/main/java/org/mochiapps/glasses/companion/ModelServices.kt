@@ -40,8 +40,14 @@ internal class ModelServices(context: Context) {
         }.generateKey()
     }
     fun configured(slot: String) = prefs.contains(slot)
+    /** What the wearer sees and hears when a key is missing: which key, and where to add it. */
+    fun missing(slot: String) = when (slot) {
+        "openai" -> "Add your OpenAI key on the phone first: Settings, Model services, OpenAI. Or try sample answers from the home screen."
+        "gemini" -> "The Visual assistant needs a Gemini key. Add it on the phone: Settings, Model services, Gemini Live."
+        else -> "Add the key for this service on the phone first: Settings, Model services."
+    }
     fun secret(slot: String): String {
-        val raw = prefs.getString(slot,null) ?: error("Configure the service in Settings first.")
+        val raw = prefs.getString(slot,null) ?: error(missing(slot))
         return try {
             val (iv,data) = raw.split('.',limit=2)
             val cipher=Cipher.getInstance("AES/GCM/NoPadding")

@@ -627,7 +627,7 @@ class CompanionService : Service(), LifecycleOwner {
                 val waiting=!draining && elapsed >= (if(tool) 350L else 650L) &&
                     !reader.audible && !manualLiveListening &&
                     recording?.isActive!=true && feedbackCard==null
-                setGuideGap(if(waiting) { if(tool) "[Tool calling]" else "[Thinking]" } else "")
+                setGuideGap(if(waiting) { if(tool) "Looking it up…" else "Thinking…" } else "")
                 if(!waiting) lastCue=0
                 if(waiting && elapsed>=650L && now-lastCue>=1800L) {
                     InteractionSound.play(InteractionSound.Kind.THINKING)
@@ -871,7 +871,7 @@ class CompanionService : Service(), LifecycleOwner {
         if (intent?.action == "talk" && active) { if (!tapGuide()) voiceGesture(); return START_STICKY }
         val address = intent?.getStringExtra("phone") ?: preferences.getString("phone",null)
         if (address == null || !android.bluetooth.BluetoothAdapter.checkBluetoothAddress(address) ||
-            !Settings.canDrawOverlays(this) || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED ||
+            !HudWindows.allowed(this) || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED ||
             checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             stopSelf(); return START_NOT_STICKY
         }

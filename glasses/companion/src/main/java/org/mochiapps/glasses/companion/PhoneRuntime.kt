@@ -521,7 +521,11 @@ internal class PhoneRuntime private constructor(ctx: Context) : ContextWrapper(c
         }
     }
 
+    /** True when the Guide can answer: with sample answers, or with an OpenAI key. */
+    val guideReady get() = localDebug || services.configured("openai")
     fun serviceChanged(slot:String) {
+        // Adding a key means the wearer wants the live Guide, so sample answers end.
+        if (slot=="openai" && localDebug && services.configured("openai")) changeDebug(false)
         val owner = mode.ifEmpty { session?.owner.orEmpty() }
         if(slot=="gemini" && owner in setOf("Visual assistant","Poster discovery")) endSession()
         if (slot=="openai" && working.isNotEmpty() && mode.isEmpty()) {
@@ -1250,7 +1254,7 @@ internal class PhoneRuntime private constructor(ctx: Context) : ContextWrapper(c
             }
             "bookmark" -> return saveGuideBookmark(current.id,request,turn.wearerText)
             "start_visual_assistant" -> {
-                if (!services.configured("gemini")) return "Configure the service for Visual assistant in Model services first."
+                if (!services.configured("gemini")) return "Not started. Tell the wearer: "+services.missing("gemini")
                 // The Visual assistant speaks for itself from here, including asking for a goal when none was given.
                 turn.replyHandedOff=true
                 turn.playback?.packets?.cancel()
@@ -1487,7 +1491,7 @@ internal class PhoneRuntime private constructor(ctx: Context) : ContextWrapper(c
         val label = captureLabel(action)
         if(original==null && !canTakePhoto) { say(if(phoneOnly) "Enable the phone camera in Device mode." else "Connect glasses to take a photo.");return }
         if (!localDebug && !services.configured("openai")) {
-            say("Add your OpenAI key in Settings, Model services."); return
+            say(services.missing("openai")); return
         }
         if (working!="Retaking photo" && (working != label || s.inFlight != label || s.failedTurn != replaces)) {
             working=label; session=s.copy(inFlight=label,failedTurn=replaces); renderSession()
@@ -1805,7 +1809,7 @@ internal class PhoneRuntime private constructor(ctx: Context) : ContextWrapper(c
         val nativeVoice=!localDebug && (phoneOnly || usingGlasses && eyewear.liveVisualVoice)
         val manualVoice=nativeVoice && manualPreferred
         if (!localDebug && !services.configured("gemini")) {
-            say("Add your Gemini key in Model services."); return
+            say(services.missing("gemini")); return
         }
         stopMode()
         encounterTarget=target.trim().take(80)
@@ -2437,6 +2441,19 @@ internal class PhoneRuntime private constructor(ctx: Context) : ContextWrapper(c
             say(if(name=="Video") "Open Settings, Advanced, then Live video." else "Open the companion for $name.")
         }
     }
+    /** When and where, short enough for one line on the glasses: "Apr 14 · 9:00–10:30 · P1 - Room 120". */
+    private fun planDetails(item: ProgramItem): String {
+        val day=(if (localDebug) listOf("Today","Tomorrow","Day 3").getOrNull(item.day)
+            else conference.schedule?.dates?.getOrNull(item.day))?.replace(Regex(",\\s*\\d{4}$"),"")
+        val time=listOf(item.time,item.endTime).filter(String::isNotBlank).distinct().joinToString("–")
+        return listOf(day.orEmpty(),time,item.place).filter(String::isNotBlank).joinToString(" · ")
+    }
+
+    /** A plan question for the glasses card: the question with the title, then when and where on its own line. */
+    private fun planQuestion(verb: String, items: List<ProgramItem>, place: String): String =
+        if (items.size==1) "$verb ${items[0].title}?\n"+planDetails(items[0])
+        else "$verb these ${items.size} sessions $place My plan?\n"+items.joinToString("\n") { it.title+" · "+planDetails(it) }
+
     private fun scheduleLine(item: ProgramItem): String {
         val day=if (localDebug) listOf("Today","Tomorrow","Day 3").getOrNull(item.day)
             else conference.schedule?.dates?.getOrNull(item.day)
@@ -2466,7 +2483,7 @@ internal class PhoneRuntime private constructor(ctx: Context) : ContextWrapper(c
             "${candidate.title} (${candidate.time}–${candidate.endTime}) overlaps ${existing.title} (${existing.time}–${existing.endTime})."
         }
 
-    private fun confirmPlanProposal(candidates: List<ProgramItem>, reason: String = "") {
+    private fun confirmPlanProposal(candidates: List<ProgramItem>) {
         if(candidates.isEmpty()) { say("I couldn't find those sessions in the current program."); return }
         val proposal=proposePlan(existingPlan(),candidates)
         val requested=proposal.available
@@ -2474,12 +2491,13 @@ internal class PhoneRuntime private constructor(ctx: Context) : ContextWrapper(c
         if (requested.isEmpty()) {
             say("Those sessions are already in My plan.");return
         }
-        val proposalText=requested.joinToString(". ") { scheduleLine(it) }
         val unknown=requested.any { it.time.isBlank() || it.endTime.isBlank() } ||
             existingPlan().any { existing -> existing.endTime.isBlank() && requested.any { it.day==existing.day } }
         val timeNote=if(unknown) "Some times are unpublished, so I couldn't check every overlap." else ""
         arm("add_plan_sessions",requested.joinToString(",") { it.id },
-            listOf("Add to My plan? "+proposalText+".",conflicts,timeNote,reason.take(220)).filter(String::isNotBlank).joinToString(" "))
+            // The card keeps to what the decision needs; the Guide gives its reasons in the conversation.
+            listOf(planQuestion("Add",requested,"to"),listOf(conflicts,timeNote).filter(String::isNotBlank).joinToString(" "))
+                .filter(String::isNotBlank).joinToString("\n"))
     }
 
     private fun applyPlanProposal(ids: List<String>) {
@@ -2668,9 +2686,9 @@ internal class PhoneRuntime private constructor(ctx: Context) : ContextWrapper(c
                 val items=requested.mapNotNull { id -> planned.singleOrNull { it.id==id || it.title.equals(id,true) } }
                 if(items.isEmpty() || items.size!=requested.size) say("No proposal created. Use the exact IDs from read_plan.")
                 else arm("remove_plan_session",items.joinToString(",") { it.id },
-                    "Remove from My plan? "+items.joinToString(". ") { scheduleLine(it) })
+                    planQuestion("Remove",items,"from"))
             }
-            "add_sessions_to_plan" -> confirmPlanProposal(proposedSessions(r.sessionIds),r.rationale)
+            "add_sessions_to_plan" -> confirmPlanProposal(proposedSessions(r.sessionIds))
             "ask_confirmation" -> arm("continue","",r.argument)
             "start_visual_assistant" -> startMode(VISUAL,r.argument,target=r.watchFor)
         }

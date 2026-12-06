@@ -48,23 +48,34 @@ internal fun WizardScreen(
                 Wizard.Stage.CONNECT -> {
                     StageHeader(1, "Connect your glasses")
                     val connected = eyewear.identity.isNotEmpty()
-                    Banner(when {
-                        connected -> "Connected to ${eyewear.identity}."
-                        else -> "Put on your glasses and make sure they are on. Then choose them below. Status: ${eyewear.status}"
-                    }, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        tone = if (connected) Tone.Success else Tone.Info)
-                    if (!connected) {
+                    if (connected) Banner("Connected to ${eyewear.identity}.", Modifier.semantics { liveRegion = LiveRegionMode.Polite }, tone = Tone.Success)
+                    else {
                         LaunchedEffect(Unit) { findDevices() }
-                        val devices = eyewear.choices.filter { it.type != android.bluetooth.BluetoothDevice.DEVICE_TYPE_LE }
-                        ListGroup("Paired glasses") {
-                            if (devices.isEmpty()) PanelText("No paired glasses yet. Pair them first.")
+                        // The glasses only answer once their own app is set up for this phone, so say what to do there.
+                        val context = androidx.compose.ui.platform.LocalContext.current
+                        // Read again with the list: the name needs the Bluetooth permission granted on this screen.
+                        val phoneName = remember(eyewear.choices) {
+                            runCatching { context.getSystemService(android.bluetooth.BluetoothManager::class.java).adapter?.name }.getOrNull()
+                                ?.takeIf { it.isNotBlank() }
+                        }
+                        ListGroup("On your glasses") {
+                            PanelText("1. Put them on and open MoCHI Glasses HUD from the app list.", muted = false)
+                            PanelText("2. Follow its three steps. The last one is choosing this phone" + (phoneName?.let { ", $it." } ?: "."), muted = false)
+                        }
+                        val devices = eyewear.choices
+                        ListGroup("On this phone", footer = "Status: ${eyewear.status}") {
+                            if (eyewear.needsNearby) NearbyPermission(eyewear, findDevices)
+                            else if (devices.isEmpty()) PanelText("No paired devices yet. Pair your glasses first.")
+                            else PanelText("Choose your glasses:")
                             devices.forEach { device ->
-                                ListRow(device.name ?: "Glasses", subtitle = "Ends in " + device.address.takeLast(5), icon = MochiIcons.Glasses,
+                                ListRow(device.name ?: "Device", subtitle = "Ends in " + device.address.takeLast(5),
+                                    icon = if (eyewear.looksLikeGlasses(device)) MochiIcons.Glasses else null,
                                     chevron = true) { eyewear.connect(device) }
                             }
                             ListRow("Refresh the list", icon = MochiIcons.Refresh, onClick = findDevices)
                             ListRow("Pair new glasses", subtitle = "Opens Bluetooth settings", icon = MochiIcons.Add, onClick = pairDevice)
                         }
+                        LinkTroubleBanner(eyewear)
                     }
                     TextButton(wizard::finish, Modifier.align(Alignment.CenterHorizontally)) { Text("Skip practice") }
                 }

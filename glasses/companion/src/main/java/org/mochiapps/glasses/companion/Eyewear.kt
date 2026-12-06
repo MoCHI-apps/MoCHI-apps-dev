@@ -248,7 +248,13 @@ internal class Eyewear(private val context: Context, private val results: Result
             .apply { addAction(android.bluetooth.BluetoothDevice.ACTION_ACL_CONNECTED) }
         androidx.core.content.ContextCompat.registerReceiver(context, radio, filter, androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
     }
-    fun permissionDenied() { status="Nearby devices permission is required to list paired devices." }
+    /** True while the Nearby devices permission is missing; [nearbyBlocked] once Android no longer asks for it. */
+    var needsNearby by mutableStateOf(false); private set
+    var nearbyBlocked by mutableStateOf(false); private set
+    fun permissionDenied(blocked: Boolean) {
+        needsNearby=true; nearbyBlocked=blocked
+        status="Nearby devices permission is required to list paired devices."
+    }
     var linkAllowed:()->Boolean = {true}
     fun resumeSelection() {
         if(!linkAllowed())return
@@ -498,8 +504,19 @@ internal class Eyewear(private val context: Context, private val results: Result
     private val link: RemoteLink = RemoteLink(adapter, { status = "Waiting for glasses" }, ::message, ::closed, videoPacket = ::onVideo) { id, bytes ->
         if (identity.isNotEmpty() && id == request) waiting?.complete(JSONObject().put("jpeg", bytes))
     }
+    /**
+     * Paired devices that look like glasses: named so, or offering the HUD's service. Rokid glasses report
+     * the same Bluetooth class as headphones, so the class cannot tell them apart.
+     */
+    fun looksLikeGlasses(d: BluetoothDevice): Boolean = runCatching {
+        val name = d.name.orEmpty()
+        name.contains("glass", true) || name.contains("rokid", true) || d.uuids?.any { it.uuid == RemoteLink.SERVICE } == true
+    }.getOrDefault(false)
     fun devices() {
-        choices = runCatching { adapter?.bondedDevices.orEmpty().sortedBy { it.name ?: it.address } }.getOrDefault(emptyList())
+        if (needsNearby) status="Not connected"
+        needsNearby=false; nearbyBlocked=false
+        choices = runCatching { adapter?.bondedDevices.orEmpty().filter { it.type != BluetoothDevice.DEVICE_TYPE_LE }
+            .sortedWith(compareBy({ !looksLikeGlasses(it) }, { it.name ?: it.address })) }.getOrDefault(emptyList())
         if (choices.isEmpty() && identity.isEmpty() && desired==null) status = "Pair the glasses in Android Bluetooth settings first."
     }
     fun connect(d: BluetoothDevice) {

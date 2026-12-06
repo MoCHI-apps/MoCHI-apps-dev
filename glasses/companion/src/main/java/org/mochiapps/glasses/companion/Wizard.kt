@@ -185,7 +185,7 @@ internal class Wizard(private val runtime: PhoneRuntime) {
         job?.cancel()
         events = Channel(Channel.UNLIMITED)
         val io = Io(events)
-        val engine = WizardEngine(io, style, runtime.phoneOnly)
+        val engine = WizardEngine(io, style, runtime.phoneOnly, guideReady = { runtime.guideReady })
         job = runtime.scope.launch {
             try {
                 io.mic(Mic.OFF)
