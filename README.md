@@ -43,6 +43,23 @@ The web app works on desktop and mobile. It offers keyboard navigation, text com
 
 The companion smart glasses prototype explores what voice assistance can do while someone is at a poster. In the walkthrough, Weijun asks the glasses to describe a poster, asks where to find the author, and dictates a follow-up. The web app and glasses app can use the same read-only program API. [Program API contract](webapp/docs/api-contract.md).
 
+## <img src="glasses/companion/src/main/res/drawable-nodpi/mochi_mark.png" width="36" height="28" align="middle" alt=""> MoCHI Glasses
+
+MoCHI Glasses brings the conference assistant to a heads-up display. You talk with its Guide through Rokid AR glasses: it answers in your ear, shows short cards in your view, and uses the glasses’ camera to read and watch what you are looking at. Without glasses, it runs on an Android phone alone.
+
+<p align="center">
+  <img src="glasses/docs/images/hud.jpg" alt="Three views through the glasses, with green see-through cards over a conference hall. Plan: the Guide asks whether to add Accessibility in Everyday Life on April 14 to My plan, and waits for a spoken yes or no. Look: a frame scans the poster ahead. Watch: the Visual assistant points out a poster on the right that matches your interests." width="760">
+</p>
+
+- **Ask about the conference.** Get a briefing on the day, find talks by topic or author, learn where and when someone presents, and keep a personal plan.
+- **Look once.** Ask what is in front of you, and the Guide reads the poster, slide, name badge or scene, then answers your follow-up questions.
+- **Keep watching.** Tell the Visual assistant what to look for, such as posters that match your interests, and it speaks up when it sees one.
+- **Talk your way.** Talk hands-free and interrupt at any time, or use two-finger gestures on the touchpad. A short guided practice teaches them.
+
+Every reply is spoken and every state has a sound, so MoCHI Glasses can be used without looking. Your conversations, saved readings and plan stay on your phone.
+
+To install and set it up, see the [MoCHI Glasses guide](glasses/README.md#get-started).
+
 ## How the design evolved
 
 - **Early conference tools.** We began building LLM-assisted conference tools at CSCW 2024 and continued at CSCW 2025 and UbiComp.
@@ -60,6 +77,8 @@ npm start
 ```
 
 Open `http://127.0.0.1:8787`. The empty installation exposes the web interface, browser-local notes and photos, and the same-origin programme API. Sign-in and paid AI features are optional.
+
+To build the MoCHI Glasses apps for Android, see [Build](glasses/README.md#build) in the MoCHI Glasses guide.
 
 ## Try the app with fictional records
 
@@ -103,7 +122,7 @@ Yun Huang. 2026. *“AI Scientists” with Productive Friction: Preserving Human
 
 ## Credits and license
 
-Dr. Yun Huang leads the design and development of MoCHI. The app’s [About page source](webapp/public/js/about.js) preserves team attribution. The web release retains [ConTour notices](webapp/public/vendor/contour/README.md), [Three.js license](webapp/public/vendor/three/LICENSE) and the project’s existing [AGPL-3.0 license](LICENSE).
+Dr. Yun Huang leads the design and development of MoCHI. The app’s [About page source](webapp/public/js/about.js) preserves team attribution. The web release retains [ConTour notices](webapp/public/vendor/contour/README.md), [Three.js license](webapp/public/vendor/three/LICENSE) and the project’s existing [AGPL-3.0 license](LICENSE). MoCHI Glasses lists its third-party components in [its notices](glasses/THIRD_PARTY_NOTICES.md).
 
 The open-source license applies to the released source code only. Production datasets, research data, user-generated content, private credentials, and hosted services are not included in this release and are subject to separate access policies and licensing terms.
 
