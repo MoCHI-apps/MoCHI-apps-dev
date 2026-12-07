@@ -1,6 +1,6 @@
 <resources>
-    <string name="hud_keys_label">MoCHI Glasses gestures</string>
-    <string name="hud_keys_description">Use Guide swipes and let a double tap return from the system assistant while your Guide stays open.</string>
+    <string name="hud_keys_label">MoCHI Glasses HUD cards</string>
+    <string name="hud_keys_description">Show the Guide\'s cards on the display, use Guide swipes over any screen, and let a double tap return from the system assistant while your Guide stays open.</string>
     <string name="hud_display_label">MoCHI Glasses display sleep</string>
     <string name="hud_display_description">Turn off the glasses display after you end a MoCHI Glasses Guide session.</string>
     <string name="display_capture_description">Include the glasses system display and other visible apps in screenshots and recordings requested on your phone.</string>

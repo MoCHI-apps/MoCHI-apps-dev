@@ -27,6 +27,8 @@ android {
         buildConfigField("String", "SIGCHI_CLIENT", quoted(providers.gradleProperty("sigchiClientId").orNull ?: local.getProperty("sigchiClientId","")))
         buildConfigField("String", "SIGCHI_HOST", quoted(providers.gradleProperty("sigchiCallbackHost").orNull ?: local.getProperty("sigchiCallbackHost","")))
     }
+    // Published builds start with the live Guide; development builds start with sample answers unless -PcompanionLive=true.
+    buildTypes { release { buildConfigField("boolean", "LIVE_GUIDE", "true") } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

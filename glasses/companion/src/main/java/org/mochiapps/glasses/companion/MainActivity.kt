@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
     private var requestedField: VoiceField? = null
     private val nearby = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         if(it)runtime.eyewear.devices()
-        else runtime.eyewear.permissionDenied()
+        else runtime.eyewear.permissionDenied(!shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT))
     }
     private val microphone = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         val target=requestedField;requestedField=null
@@ -43,7 +43,9 @@ class MainActivity : ComponentActivity() {
     }
     private fun devices(){
         if(android.os.Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED)
-            nearby.launch(Manifest.permission.BLUETOOTH_CONNECT)
+            // Once Android stops asking, only the app's settings page can grant it.
+            if(runtime.eyewear.nearbyBlocked) startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:"+packageName)))
+            else nearby.launch(Manifest.permission.BLUETOOTH_CONNECT)
         else runtime.eyewear.devices()
     }
     override fun onCreate(state:Bundle?) {

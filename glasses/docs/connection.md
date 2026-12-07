@@ -38,6 +38,9 @@ Two rules in the Rokid system shape this design. Neither can be configured.
   lists the top running tasks and force-stops every non-system package among them. The package
   whitelist is fixed.
   - A force-stop also ends the service, and nothing can restart a force-stopped app except opening it.
+  - Android also turns off a force-stopped app's accessibility services. Rokid glasses offer no switch
+    for drawing over other apps, so there the HUD draws its cards through its accessibility service, **MoCHI Glasses HUD cards**.
+    After a force-stop, the setup screen asks for that switch again before companion mode starts.
   - So the HUD keeps no task while the glasses are off the face. On the system's take-off and fold
     broadcasts (`com.rokid.sprite.ACTION_TAKE_STATUS_CHANGED`, `ACTION_LEG_STATUS_CHANGED`), it
     closes every task of its own and keeps the Guide input window closed until the glasses are back on.

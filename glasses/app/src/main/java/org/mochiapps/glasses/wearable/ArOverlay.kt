@@ -7,7 +7,6 @@ import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.SystemClock
-import android.provider.Settings
 import android.view.View
 import android.view.WindowManager
 import org.json.JSONArray
@@ -21,7 +20,7 @@ import kotlin.math.min
  * optical AR: the camera and the wearer's eye see the scene from slightly different places.
  */
 internal class ArOverlay(private val context: Context) {
-    private val windows = context.getSystemService(WindowManager::class.java)
+    private var windows: WindowManager? = null
     private var view: Canvas2? = null
 
     fun scan(on: Boolean) {
@@ -49,18 +48,26 @@ internal class ArOverlay(private val context: Context) {
         val v = view ?: return
         if (v.scanning || v.people.isNotEmpty() || v.target != null) return
         view = null
-        if (v.isAttachedToWindow) windows.removeViewImmediate(v)
+        runCatching { windows?.removeViewImmediate(v) }
     }
 
     private fun attach(): Canvas2? {
-        view?.let { return it }
-        if (!Settings.canDrawOverlays(context)) return null
+        val host = HudWindows.host(context) ?: return null
+        // When its accessibility service stops, the system drops the window without detaching the view: start a new one.
+        view?.let { if (windows === host.manager) return it; view = null; runCatching { windows?.removeViewImmediate(it) } }
         val v = Canvas2(context)
         val params = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            host.type,
             WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT).apply { windowAnimations = 0 }
-        return try { windows.addView(v, params); view = v; v } catch (_: RuntimeException) { null }
+        return try {
+            host.manager.addView(v, params); windows = host.manager; view = v
+            v.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(w: View) = Unit
+                override fun onViewDetachedFromWindow(w: View) { w.removeOnAttachStateChangeListener(this); if (view === w) view = null }
+            })
+            v
+        } catch (_: RuntimeException) { null }
     }
 
     private class Canvas2(context: Context) : View(context) {

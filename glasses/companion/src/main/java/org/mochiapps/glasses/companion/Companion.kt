@@ -270,6 +270,8 @@ internal fun CompanionScreen(
             else -> Unit
         }
     }
+    // Practice ends on My plan, where what is left to set up is listed, even when its last steps were skipped.
+    LaunchedEffect(wizard.step) { if(wizard.step==Step.DONE) {page=Page.Program;detail=""} }
     var leaveWizard by remember { mutableStateOf(false) }
     BackHandler(wizard.active || detail.isNotEmpty()) { if(wizard.active && (!coaching || detail.isEmpty())) leaveWizard=true else back() }
     if(leaveWizard) AlertDialog(onDismissRequest={leaveWizard=false},title={Text("Leave the practice?")},
@@ -562,9 +564,24 @@ internal fun CompanionScreen(
             val listState=if(browse) programScroll else planScroll
             val panel=MaterialTheme.colorScheme.surfaceContainer
             Column(Modifier.padding(padding).imePadding().fillMaxSize()) {
+            val keyReady=remember(services.revision) { services.configured("openai") }
+            val needsKey=!localDebug && !keyReady
+            val needsProgram=!localDebug && catalog.schedule==null
             LazyColumn(Modifier.fillMaxWidth().weight(1f),state=listState,
                 contentPadding=PaddingValues(start=PagePadding,end=PagePadding,top=4.dp,bottom=24.dp)) {
                 if (!browse) {
+                    if (localDebug || needsKey || needsProgram) item {
+                        SetupCard(if(localDebug) "Sample answers are on" else "Finish setting up",Modifier.padding(top=4.dp,bottom=24.dp)) {
+                            if (localDebug) ListRow("Use the live Guide",subtitle="Add your OpenAI key. Sample answers turn off when you do.",
+                                icon=MochiIcons.Key,iconTint=MaterialTheme.colorScheme.primary,chevron=true) { page=Page.Settings;navigate("OpenAI") }
+                            if (needsKey) ListRow("Add your OpenAI key",subtitle="The Guide needs it to answer. The key stays on this phone.",
+                                icon=MochiIcons.Key,iconTint=MaterialTheme.colorScheme.primary,chevron=true) { page=Page.Settings;navigate("OpenAI") }
+                            if (needsProgram) ListRow("Choose your conference",subtitle="So the Guide knows the program and your plan.",
+                                icon=MochiIcons.CalendarMonth,chevron=true) { page=Page.Settings;navigate("Sync program and plan") }
+                            if (needsKey) ListRow("Try sample answers first",subtitle="Explore with built-in examples. No key needed.",
+                                icon=MochiIcons.AutoAwesome) { changeLocalDebug(true) }
+                        }
+                    }
                     if (!runtime.phoneOnly) item {
                         ListGroup(modifier=Modifier.padding(bottom=12.dp)) {
                             ListRow("Conference guide",subtitle="Today’s briefing and questions",icon=MochiIcons.AutoAwesome,
@@ -585,9 +602,12 @@ internal fun CompanionScreen(
                         }
                     }
                     if (planned.isEmpty()) item {
-                        EmptyState(MochiIcons.CalendarMonth,"Your plan is empty","Import your SIGCHI schedule, or ask the Guide to help plan your day.",
+                        // Importing needs a SIGCHI sign-in, which only builds with a SIGCHI client ID offer.
+                        if(catalog.configured) EmptyState(MochiIcons.CalendarMonth,"Your plan is empty","Import your SIGCHI schedule, or ask the Guide to help plan your day.",
                             primary="Ask Guide" to { navigate("Conference guide");writeQuestion() },
                             secondary="Import plan" to { page=Page.Settings;navigate("Sync program and plan") },enabled=runtime.guideAvailable)
+                        else EmptyState(MochiIcons.CalendarMonth,"Your plan is empty","Ask the Guide to help plan your day, or add sessions from Browse sessions.",
+                            primary="Ask Guide" to { navigate("Conference guide");writeQuestion() },enabled=runtime.guideAvailable)
                     }
                     if(conflictingPlanIds.isNotEmpty()) item {
                         Banner("Some sessions overlap. Open a marked session to review it.",Modifier.padding(bottom=4.dp),tone=Tone.Warning)
@@ -704,8 +724,9 @@ internal fun CompanionScreen(
                                     if (listExpanded) findDevices()
                                 }
                                 if(listExpanded) {
-                                    val devices=eyewear.choices.filter { it.type != android.bluetooth.BluetoothDevice.DEVICE_TYPE_LE }
-                                    if(devices.isEmpty()) PanelText("No paired glasses yet. Pair them in Bluetooth settings first.")
+                                    val devices=eyewear.choices
+                                    if(eyewear.needsNearby) NearbyPermission(eyewear,findDevices)
+                                    else if(devices.isEmpty()) PanelText("No paired glasses yet. Pair them in Bluetooth settings first.")
                                     devices.forEach { device ->
                                         ListRow(device.name ?: "Glasses",subtitle="Ends in "+device.address.takeLast(5),
                                             leading={ Spacer(Modifier.width(24.dp)) }) {
@@ -775,7 +796,7 @@ internal fun CompanionScreen(
                                     runtime.openComposer(); typing = true
                                 }
                             }
-                            if (localDebug) Banner("Local debug is on: replies are samples from the phone.")
+                            if (localDebug) Banner("Sample answers are on: the Guide replies with built-in examples. Add your OpenAI key in Settings, Model services, to use the live Guide.")
                             if(!runtime.usingGlasses && !runtime.phoneOnly) {
                                 val open=runtime.session
                                 val reply=open?.card.orEmpty()
@@ -1029,7 +1050,7 @@ internal fun CompanionScreen(
                                 }
                             }
                             ListGroup("Developer") {
-                                SwitchRow("Local debug", "Practice with sample responses on the phone", localDebug, MochiIcons.Tune) { enabled ->
+                                SwitchRow("Sample answers", "The Guide replies with built-in examples, without a key", localDebug, MochiIcons.Tune) { enabled ->
                                     stop()
                                     changeLocalDebug(enabled)
                                 }
@@ -1040,7 +1061,7 @@ internal fun CompanionScreen(
                             var choosing by rememberSaveable { mutableStateOf(false) }
                             val format=remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,java.text.DateFormat.SHORT) }
                             val planTime=current?.let { prefs.getLong("plan_sync_"+it.event.id,0) } ?: 0L
-                            if(localDebug) Banner("Turn off Local debug in Advanced to sync with ACM.",tone=Tone.Warning)
+                            if(localDebug) Banner("Sample answers use a built-in program. Turn them off in Advanced to load your conference.",tone=Tone.Warning)
                             ListGroup("Conference") {
                                 ListRow(current?.event?.name ?: "Choose a conference",subtitle="ACM SIGCHI",icon=MochiIcons.Event,
                                     enabled=!catalog.busy && !localDebug,trailing={ Text(if(current==null) "Choose" else "Change",
@@ -1062,8 +1083,7 @@ internal fun CompanionScreen(
                                         subtitle=if(planTime>0) "Last synced "+format.format(java.util.Date(planTime)) else "Sign in to import your SIGCHI schedule",
                                         icon=MochiIcons.Key,enabled=!catalog.busy && !localDebug,chevron=true) {
                                         appContext.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,catalog.loginUrl()))
-                                    } else PanelText(if(planTime>0) "Last synced "+format.format(java.util.Date(planTime))+". Account sync is unavailable in this build."
-                                        else "Account sync is unavailable in this build.")
+                                    } else PanelText("Add sessions from Browse sessions on My plan, or ask the Guide to plan your day.")
                                 }
                             }
                             val message=catalog.message
@@ -1140,7 +1160,7 @@ internal fun CompanionScreen(
                             }
                         }
                         "Model services" -> {
-                            if(localDebug) Banner("Local debug is on. Turn it off in Advanced to use these services.",tone=Tone.Warning)
+                            if(localDebug) Banner("Sample answers are on. Add your OpenAI key to use the live Guide; sample answers then turn off.")
                             ListGroup("Providers") {
                                 ListRow("OpenAI",subtitle=services.openModel+" · "+keyStatus(services,"openai"),icon=MochiIcons.Cloud,chevron=true) { navigate("OpenAI") }
                                 ListRow("Gemini Live",subtitle="Visual assistant · "+keyStatus(services,"gemini"),icon=MochiIcons.Visibility,chevron=true) { navigate("Gemini Live") }
@@ -1826,9 +1846,30 @@ private fun OpenSourceLicenses() {
     }
 }
 
+/** Steps left before the app is ready: outlined in the accent colour and titled inside, so it stands apart from the home content below. */
+@Composable
+internal fun SetupCard(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer,
+        border = androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)) {
+        Column(Modifier.padding(top = 14.dp, bottom = 4.dp)) {
+            Text(title, Modifier.padding(horizontal = 16.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary)
+            content()
+        }
+    }
+}
+
+/** Shown in place of the device list while the Nearby devices permission is missing. */
+@Composable
+internal fun NearbyPermission(eyewear: Eyewear, request: () -> Unit) {
+    PanelText("Allow Nearby devices, so this phone can find your glasses.", muted = false)
+    if (eyewear.nearbyBlocked) ListRow("Open app settings", subtitle = "Then Permissions, Nearby devices, Allow", icon = MochiIcons.Bluetooth, chevron = true, onClick = request)
+    else ListRow("Allow nearby devices", icon = MochiIcons.Bluetooth, onClick = request)
+}
+
 /** What to do when retrying alone has not reached the glasses. The phone keeps retrying meanwhile. */
 @Composable
-private fun LinkTroubleBanner(eyewear: Eyewear) {
+internal fun LinkTroubleBanner(eyewear: Eyewear) {
     val context = LocalContext.current
     when (eyewear.trouble ?: return) {
         LinkTrouble.BluetoothOff -> Banner("Turn on Bluetooth so the phone can reach your glasses.", title="Bluetooth is off",
@@ -1839,8 +1880,8 @@ private fun LinkTroubleBanner(eyewear: Eyewear) {
         LinkTrouble.Unreachable -> Banner("Check that the glasses are on, charged and near this phone. " +
             "The phone keeps trying and connects as soon as they are back.",
             title="Can’t reach your glasses", tone=Tone.Warning, action="Try again" to eyewear::retryNow)
-        LinkTrouble.AppClosed -> Banner("The glasses are nearby, but MoCHI Glasses HUD is not running on them. " +
-            "On the glasses, open MoCHI Glasses HUD from the app list; it connects on its own.",
+        LinkTrouble.AppClosed -> Banner("The glasses are nearby, but MoCHI Glasses HUD on them is not ready. " +
+            "On the glasses, open MoCHI Glasses HUD from the app list, allow what it asks for, and choose this phone.",
             title="Open the app on your glasses", tone=Tone.Warning, action="Try again" to eyewear::retryNow)
         LinkTrouble.OtherPhone -> Banner("The glasses answered but are set up for another phone. On the glasses, " +
             "open MoCHI Glasses HUD and choose this phone.",

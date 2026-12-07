@@ -9,6 +9,9 @@ class HudKeyService : AccessibilityService() {
     companion object {
         internal var connected = false
             private set
+        /** The running service, whose window manager can draw the HUD when overlays are unavailable. */
+        internal var instance: HudKeyService? = null
+            private set
         internal var route: ((KeyEvent) -> Boolean)? = null
         internal var connectionChanged: (() -> Unit)? = null
         internal var passingBack = false
@@ -17,6 +20,7 @@ class HudKeyService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         connected = true
+        instance = this
         connectionChanged?.invoke()
     }
 
@@ -30,9 +34,13 @@ class HudKeyService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
     override fun onDestroy() {
-        connected = false
-        passingBack = false
-        connectionChanged?.invoke()
+        // Turning the switch off and on can connect the next service before this one is destroyed.
+        if (instance === this) {
+            connected = false
+            instance = null
+            passingBack = false
+            connectionChanged?.invoke()
+        }
         super.onDestroy()
     }
 }

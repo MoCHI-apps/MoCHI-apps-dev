@@ -2,6 +2,19 @@
 
 Notable changes for people who use MoCHI Glasses. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.0.1 – 2026-12-05
+
+Easier first setup.
+
+- **Rokid glasses can show the HUD without a computer.** These glasses have no switch for drawing over other apps, so the HUD now shows its cards through **MoCHI Glasses HUD cards**, which you turn on in Accessibility settings.
+- **Clear setup on the glasses.** MoCHI Glasses HUD walks you through three steps, and the phone explains what to do on the glasses while it waits for them.
+- **Ready to use after setup.** New installs use the live Guide. After practice, My plan lists what is left, such as adding your OpenAI key or choosing your conference, and offers sample answers to try first without a key. Adding a key turns sample answers off.
+- **Your glasses first.** When choosing glasses, paired glasses are listed first and marked, above headphones and other devices.
+- **A way back after denying Nearby devices.** If Android stops asking, the phone opens App info and tells you where to allow it.
+- **Messages that say what to do.** When a key is missing, the glasses say which one and where to add it on the phone. While the Guide works, the HUD says "Looking it up…" or "Thinking…".
+- **Shorter plan questions.** Adding or removing a session shows its title, then its day, time and room on one line.
+- **Plan texts that match the app.** Without a SIGCHI sign-in, My plan suggests browsing sessions or asking the Guide instead of importing.
+
 ## 1.0.0 – 2026-12-05
 
 The first public release.
