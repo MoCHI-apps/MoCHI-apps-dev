@@ -3,10 +3,7 @@ MoCHI is a conference companion for ACM CHI. Explore how human–computer intera
 ## Watch the demo
 
 <a href="https://youtu.be/_vA8o5hiwrE">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/competition-demo-thumbnail.jpg">
-    <img src="docs/images/competition-demo-preview.gif" alt="Watch the MoCHI demo. The desktop animation builds the Museum floor by floor, then reveals sparkling research streams. A tilted phone beside it shows the Topics view.">
-  </picture>
+  <img src="docs/images/competition-demo-preview.gif" alt="Watch the MoCHI demo. The desktop animation builds the Museum floor by floor, then reveals sparkling research streams. A tilted phone beside it shows the Topics view.">
 </a>
 
 The five-minute walkthrough follows Fatima, a first-time attendee exploring CHI research and finding people to meet, and Weijun, a BLV researcher using voice assistance on mobile and smart glasses at a poster. It shows desktop and mobile versions of the web app. The CHI 2027 schedule scenes use sandbox data. [Watch on YouTube](https://youtu.be/_vA8o5hiwrE).
@@ -126,6 +123,4 @@ Dr. Yun Huang leads the design and development of MoCHI. The app’s [About page
 
 The open-source license applies to the released source code only. Production datasets, research data, user-generated content, private credentials, and hosted services are not included in this release and are subject to separate access policies and licensing terms.
 
-MoCHI used Theorizer as an analytical engine to build the eight sample topics.
-
-Peter Jansen, Peter Clark, Doug Downey, and Daniel S Weld. 2026. [Generating Literature-Driven Scientific Theories at Scale](https://aclanthology.org/2026.acl-long.669/). In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages 14677–14698, San Diego, California, United States. Association for Computational Linguistics.
+MoCHI used Theorizer as an analytical engine to build the eight sample topics. Theorizer is described in Peter Jansen, Peter Clark, Doug Downey, and Daniel S Weld. 2026. [Generating Literature-Driven Scientific Theories at Scale](https://aclanthology.org/2026.acl-long.669/). In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages 14677–14698, San Diego, California, United States. Association for Computational Linguistics.
