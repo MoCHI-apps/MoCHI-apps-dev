@@ -103,7 +103,7 @@ Yun Huang. 2026. *“AI Scientists” with Productive Friction: Preserving Human
 
 ## Acknowledgements
 
-MoCHI used [Theorizer](https://github.com/allenai/asta-theorizer) as an analytical engine to build the eight sample topics. Peter Jansen, Peter Clark, Doug Downey, and Daniel S. Weld. 2026. Generating Literature-Driven Scientific Theories at Scale. In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages 14677–14698, San Diego, California, United States. Association for Computational Linguistics. https://aclanthology.org/2026.acl-long.669/ https://doi.org/10.18653/v1/2026.acl-long.669
+MoCHI used [Theorizer](https://github.com/allenai/asta-theorizer) as an analytical engine to build the eight sample topics. Peter Jansen, Peter Clark, Doug Downey, and Daniel S Weld. 2026. Generating Literature-Driven Scientific Theories at Scale. In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages 14677–14698, San Diego, California, United States. Association for Computational Linguistics. https://aclanthology.org/2026.acl-long.669/ https://doi.org/10.18653/v1/2026.acl-long.669
 
 The citation below is copied from the [allenai/asta-theorizer](https://github.com/allenai/asta-theorizer) README (Citation section).
 
@@ -127,7 +127,6 @@ The citation below is copied from the [allenai/asta-theorizer](https://github.co
     doi = "10.18653/v1/2026.acl-long.669",
     pages = "14677--14698",
     ISBN = "979-8-89176-390-6",
-    abstract = "Contemporary automated scientific discovery has focused on agents for generating scientific experiments, while systems that perform higher-level scientific activities such as theory building remain underexplored. In this work, we formulate the problem of synthesizing theories consisting of qualitative and quantitative laws from large corpora of scientific literature. We study theory generation at scale, using 13.7k source papers to synthesize 2.9k theories, examining how generation using literature-grounding versus parametric knowledge, and accuracy-focused versus novelty-focused generation objectives change theory properties. Our experiments show that, compared to using parametric LLM memory for generation, our literature-supported method creates theories that are significantly better at both matching existing evidence and at predicting future results from 4.6k subsequently-written papers."
 }
 ```
 
