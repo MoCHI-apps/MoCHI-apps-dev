@@ -72,7 +72,7 @@ export const APP_KNOWLEDGE = [
   {
     id: 'about', title: 'About MoCHI and the team', views: ['about'],
     keywords: 'team who made built research illinois credits contact',
-    text: 'MoCHI is a research proof of concept led by Yun Huang at the University of Illinois Urbana-Champaign, with student researchers, accessibility evaluators and outside evaluators. The About page lists the team and the credits for the programme data.',
+    text: 'MoCHI is a conference companion and research prototype for exploring HCI literature and planning a CHI visit, led by Yun Huang at the University of Illinois Urbana-Champaign, with student researchers, accessibility evaluators and outside evaluators. The About page lists the team and the credits for the programme data.',
   },
 ];
 
