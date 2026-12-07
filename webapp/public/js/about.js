@@ -29,7 +29,7 @@ function aboutHtml(source = null) {
   return `
   <header class="settings-head">
     <h1>About <span class="about-brand-accent">Mo</span>CHI</h1>
-    <p class="settings-sub">MoCHI is a companion for experiencing CHI — the ACM CHI Conference on Human Factors in Computing Systems — as a place you can navigate, a history you can revisit, and a community you can think with. This is a proof of concept for the <a href="https://chi2027.acm.org/digital-experience-competition/" target="_blank" rel="noopener noreferrer">CHI 2027 Digital Experience Competition</a>.</p>
+    <p class="settings-sub">MoCHI is a companion for experiencing CHI — the ACM CHI Conference on Human Factors in Computing Systems — as a place you can navigate, a history you can revisit, and a community you can think with. MoCHI is a conference companion and research prototype for exploring HCI literature and planning a CHI visit.</p>
   </header>
   <section class="about-card">
     <h2>Three phases of a CHI visit</h2>
@@ -83,7 +83,7 @@ function aboutHtml(source = null) {
     <h2 id="about-credits-h">Credits</h2>
     <p>Programme, abstracts, research topics, talk listings and venue maps are provided by the operator of this installation. They have their own provenance and licence.</p>
     <p>Badge and poster matching, “Last, First” search and calendar export reuse code from the PapersClaw UIST and CSCW apps. The 3D Museum uses Three.js. See the bundled notices.</p>
-    <p>The Museum and Community views credit the original asta-theorizer-dashboard project for shared code and interaction design.</p>
+    <p>MoCHI used Theorizer as an analytical engine to build the eight sample topics. Peter Jansen, Peter Clark, Doug Downey, and Daniel S Weld. 2026. <a href="https://aclanthology.org/2026.acl-long.669/" target="_blank" rel="noopener noreferrer">Generating Literature-Driven Scientific Theories at Scale</a>. In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages 14677–14698, San Diego, California, United States. Association for Computational Linguistics.</p>
     ${source && source.infoUrl ? `<p><a href="${esc(source.infoUrl)}" target="_blank" rel="noopener noreferrer">${esc(source.infoLabel || 'About the programme feed')} ↗</a></p>` : ''}
     <p><a href="#/privacy">Privacy</a> · <a href="#/settings">Settings</a></p>
   </section>`;

@@ -1,11 +1,11 @@
 MoCHI is a conference companion for ACM CHI. Explore how human–computer interaction (HCI) research changes over time, find people through shared work, plan your conference, and save moments to revisit afterward. We designed it for CHI attendees, including first-time visitors and people who are blind or have low vision (BLV).
 
-## Watch the competition demo
+## Watch the demo
 
 <a href="https://youtu.be/_vA8o5hiwrE">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/competition-demo-thumbnail.jpg">
-    <img src="docs/images/competition-demo-preview.gif" alt="Watch the MoCHI competition demo. The desktop animation builds the Museum floor by floor, then reveals sparkling research streams. A tilted phone beside it shows the Topics view.">
+    <img src="docs/images/competition-demo-preview.gif" alt="Watch the MoCHI demo. The desktop animation builds the Museum floor by floor, then reveals sparkling research streams. A tilted phone beside it shows the Topics view.">
   </picture>
 </a>
 
@@ -106,3 +106,7 @@ Yun Huang. 2026. *“AI Scientists” with Productive Friction: Preserving Human
 Dr. Yun Huang leads the design and development of MoCHI. The app’s [About page source](webapp/public/js/about.js) preserves team attribution. The web release retains [ConTour notices](webapp/public/vendor/contour/README.md), [Three.js license](webapp/public/vendor/three/LICENSE) and the project’s existing [AGPL-3.0 license](LICENSE).
 
 The open-source license applies to the released source code only. Production datasets, research data, user-generated content, private credentials, and hosted services are not included in this release and are subject to separate access policies and licensing terms.
+
+MoCHI used Theorizer as an analytical engine to build the eight sample topics.
+
+Peter Jansen, Peter Clark, Doug Downey, and Daniel S Weld. 2026. [Generating Literature-Driven Scientific Theories at Scale](https://aclanthology.org/2026.acl-long.669/). In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages 14677–14698, San Diego, California, United States. Association for Computational Linguistics.
