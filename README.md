@@ -101,37 +101,12 @@ The code-only package supports local photo capture. Automatic device OCR require
 
 Yun Huang. 2026. *“AI Scientists” with Productive Friction: Preserving Human Agency in AI-Mediated Research*. Proceedings of the ACM AI Summit 2026. The paper discusses how PapersClaw’s explainable matching and selective disclosure give researchers control over how they connect. In MoCHI, Connections lets attendees inspect the shared papers behind a co-author path before deciding whom to contact. [Paper](https://doi.org/10.1145/3806096.3844855) · [Author’s talk and project notes](https://socioai-sig.github.io/talk/)
 
-## Acknowledgements
-
-MoCHI used [Theorizer](https://github.com/allenai/asta-theorizer) as an analytical engine to build the eight sample topics. Peter Jansen, Peter Clark, Doug Downey, and Daniel S Weld. 2026. Generating Literature-Driven Scientific Theories at Scale. In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages 14677–14698, San Diego, California, United States. Association for Computational Linguistics. https://aclanthology.org/2026.acl-long.669/ https://doi.org/10.18653/v1/2026.acl-long.669
-
-The citation below is copied from the [allenai/asta-theorizer](https://github.com/allenai/asta-theorizer) README (Citation section).
-
-```bibtex
-@inproceedings{jansen-etal-2026-generating,
-    title = "Generating Literature-Driven Scientific Theories at Scale",
-    author = "Jansen, Peter  and
-      Clark, Peter  and
-      Downey, Doug  and
-      Weld, Daniel S",
-    editor = "Liakata, Maria  and
-      Moreira, Viviane P.  and
-      Zhang, Jiajun  and
-      Jurgens, David",
-    booktitle = "Proceedings of the 64th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
-    month = jul,
-    year = "2026",
-    address = "San Diego, California, United States",
-    publisher = "Association for Computational Linguistics",
-    url = "https://aclanthology.org/2026.acl-long.669/",
-    doi = "10.18653/v1/2026.acl-long.669",
-    pages = "14677--14698",
-    ISBN = "979-8-89176-390-6",
-}
-```
-
 ## Credits and license
 
 Dr. Yun Huang leads the design and development of MoCHI. The app’s [About page source](webapp/public/js/about.js) preserves team attribution. The web release retains [ConTour notices](webapp/public/vendor/contour/README.md), [Three.js license](webapp/public/vendor/three/LICENSE) and the project’s existing [AGPL-3.0 license](LICENSE).
 
 The open-source license applies to the released source code only. Production datasets, research data, user-generated content, private credentials, and hosted services are not included in this release and are subject to separate access policies and licensing terms.
+
+MoCHI used Theorizer as an analytical engine to build the eight sample topics.
+
+Peter Jansen, Peter Clark, Doug Downey, and Daniel S Weld. 2026. [Generating Literature-Driven Scientific Theories at Scale](https://aclanthology.org/2026.acl-long.669/). In Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pages 14677–14698, San Diego, California, United States. Association for Computational Linguistics.
